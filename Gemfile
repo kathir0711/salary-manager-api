@@ -4,7 +4,6 @@ gem "rails", "~> 7.2.3", ">= 7.2.3.1"
 gem "sqlite3", ">= 1.4"
 gem "puma", ">= 5.0"
 gem "rack-cors"
-gem "pagy"
 gem "tzinfo-data", platforms: %i[ windows jruby ]
 gem "bootsnap", require: false
 
