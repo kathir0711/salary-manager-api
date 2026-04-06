@@ -3,7 +3,12 @@ Rails.application.routes.draw do
 
   namespace :api do
     namespace :v1 do
-      resources :employees
+      resources :employees do
+        collection do
+          get :insights
+          get :filters
+        end
+      end
     end
   end
 end

@@ -66,6 +66,28 @@ module Api
         head :no_content
       end
 
+      # GET /api/v1/employees/insights
+      def insights
+        scope = Employee.all
+        scope = scope.by_country(params[:country]) if params[:country].present?
+
+        service = EmployeeInsightsService.new(scope)
+        render json: { data: service.call }
+      end
+
+      # GET /api/v1/employees/filters
+      def filters
+        render json: {
+          data: {
+            countries: Employee.distinct.pluck(:country).compact.sort,
+            departments: Employee.distinct.pluck(:department).compact.sort,
+            job_titles: Employee.distinct.pluck(:job_title).compact.sort,
+            employment_types: Employee.employment_types.keys,
+            statuses: Employee.statuses.keys
+          }
+        }
+      end
+
       private
 
       def set_employee

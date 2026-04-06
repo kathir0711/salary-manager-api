@@ -196,4 +196,53 @@ RSpec.describe "Api::V1::Employees", type: :request do
       expect(response).to have_http_status(:not_found)
     end
   end
+
+  describe "GET /api/v1/employees/insights" do
+    before do
+      create(:employee, country: "United States", salary: 100_000)
+      create(:employee, country: "United States", salary: 150_000)
+      create(:employee, country: "India", salary: 50_000)
+    end
+
+    it "returns insights data" do
+      get "/api/v1/employees/insights"
+      expect(response).to have_http_status(:ok)
+      json = JSON.parse(response.body)
+      data = json["data"]
+      expect(data).to have_key("overview")
+      expect(data).to have_key("salary_by_country")
+      expect(data).to have_key("salary_by_job_title")
+      expect(data).to have_key("headcount_by_country")
+      expect(data).to have_key("headcount_by_department")
+      expect(data).to have_key("salary_distribution")
+      expect(data).to have_key("top_earners")
+      expect(data).to have_key("recent_hires")
+      expect(data["overview"]["total_employees"]).to eq(3)
+    end
+
+    it "filters by country" do
+      get "/api/v1/employees/insights", params: { country: "United States" }
+      json = JSON.parse(response.body)
+      expect(json["data"]["overview"]["total_employees"]).to eq(2)
+    end
+  end
+
+  describe "GET /api/v1/employees/filters" do
+    before do
+      create(:employee, country: "United States", department: "Engineering", job_title: "Software Engineer")
+      create(:employee, country: "India", department: "Marketing", job_title: "Marketing Manager")
+    end
+
+    it "returns distinct filter values" do
+      get "/api/v1/employees/filters"
+      expect(response).to have_http_status(:ok)
+      json = JSON.parse(response.body)
+      data = json["data"]
+      expect(data["countries"]).to contain_exactly("India", "United States")
+      expect(data["departments"]).to contain_exactly("Engineering", "Marketing")
+      expect(data["job_titles"]).to contain_exactly("Marketing Manager", "Software Engineer")
+      expect(data["employment_types"]).to include("full_time", "part_time")
+      expect(data["statuses"]).to include("active", "inactive")
+    end
+  end
 end
